@@ -2,6 +2,7 @@
 
 declare(strict_types = 1);
 
+use Dom\HTMLDocument;
 use Goognet\Ui\Support\Pagination;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -37,13 +38,17 @@ it('names the navigation and both arrows for a screen reader', function (): void
         ->toContain('rel="next"');
 });
 
-it('keeps a dead arrow as a box instead of dropping it', function (): void {
-    $first = (string) $this->blade('<x-ui.pagination :paginator="$paginator" />', ['paginator' => lengthAware(50)]);
-    $last  = (string) $this->blade('<x-ui.pagination :paginator="$paginator" />', ['paginator' => lengthAware(50, page: 5)]);
+it('exposes an unavailable arrow as a named disabled link', function (int $page, string $label, string $rel): void {
+    $html     = (string) $this->blade('<x-ui.pagination :paginator="$paginator" />', ['paginator' => lengthAware(50, page: $page)]);
+    $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+    $disabled = $document->querySelectorAll('[role="link"][aria-disabled="true"][aria-label="' . $label . '"]:not([href]):not([tabindex])');
 
-    expect($first)->toContain('aria-disabled="true"')->not->toContain('rel="prev"')
-        ->and($last)->toContain('aria-disabled="true"')->not->toContain('rel="next"');
-});
+    expect($disabled->length)->toBe(1)
+        ->and($html)->not->toContain('rel="' . $rel . '"');
+})->with([
+    'previous on the first page' => [1, 'Página anterior', 'prev'],
+    'next on the last page'      => [5, 'Próxima página', 'next'],
+]);
 
 it('says how much of the total is on screen, and hides it on request', function (): void {
     $paginator = lengthAware(300, page: 7);

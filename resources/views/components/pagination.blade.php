@@ -117,6 +117,7 @@
                     </a>
                 @else
                     <span
+                        role="link"
                         aria-disabled="true"
                         aria-label="{{ __('goognet-ui::ui.pagination.previous') }}"
                         class="{{ $disabledClass }}"
@@ -164,6 +165,7 @@
                     </a>
                 @else
                     <span
+                        role="link"
                         aria-disabled="true"
                         aria-label="{{ __('goognet-ui::ui.pagination.next') }}"
                         class="{{ $disabledClass }}"

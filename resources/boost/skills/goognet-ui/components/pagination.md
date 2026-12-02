@@ -52,6 +52,7 @@ Navegação entre páginas de um paginador do Laravel. Recebe o próprio `$pagin
 - A janela de páginas e as reticências vêm do `UrlWindow` do próprio Laravel, então a régua é a mesma das views de paginação de fábrica. Quantas páginas aparecem de cada lado se ajusta no paginador, com `->onEachSide(2)`.
 - Num celular a barra é só a página atual entre as duas setas; a partir de `sm` a janela inteira volta. O padrão do Laravel são até 15 células, que empilhavam em três linhas numa tela estreita. Os números escondidos continuam no HTML, como `hidden`, então um buscador acha todas as páginas do mesmo jeito.
 - O resumo é a frase `Mostrando 61–70 de 300`. Desligue com `:summary="false"`; ele já não aparece quando o paginador não sabe o total.
+- Na primeira e na última página, leitores de tela identificam a seta indisponível como um link desabilitado. A seta continua visível e fica fora da sequência de tabulação.
 - Cada célula tem a altura e a largura mínima dos tokens de controle (`--spacing-control-sm`), então o alvo de toque passa o mínimo do WCAG 2.2 e a linha não muda de largura entre a primeira página e as outras.
 - Para o `$posts->links()` desenhar este componente sem mexer em nenhuma chamada, registre a view adaptadora no `AppServiceProvider`: `Paginator::defaultView('goognet-ui::pagination')`.
 - `Ui::pagination()` define padrões e classes por parte: `base`, `summary`, `list`, `item`, `number`, `page`, `current`, `gap`, `arrow` e `disabled`.
