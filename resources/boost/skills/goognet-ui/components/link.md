@@ -31,7 +31,11 @@
 ```blade
 <div class="rounded-surface flex gap-6 bg-neutral-900 p-6 text-neutral-300">
     <x-ui.link href="#" variant="white">Sobre nós</x-ui.link>
-    <x-ui.link href="#" variant="white" icon="heroicon-m-phone">(11) 3602-6440</x-ui.link>
+    @if (filled(config('goognet-ui.company.phone')))
+        <x-ui.link :href="'tel:' . \Goognet\Ui\Support\Phone::digits(config('goognet-ui.company.phone'))" variant="white" icon="heroicon-m-phone">
+            {{ config('goognet-ui.company.phone') }}
+        </x-ui.link>
+    @endif
 </div>
 ```
 
@@ -40,7 +44,11 @@
 ```blade
 <x-ui.link href="#" underline="always">sempre sublinhado</x-ui.link>
 <x-ui.link href="#" underline="none">sem sublinhado</x-ui.link>
-<x-ui.link href="#" icon="heroicon-m-phone">(11) 3602-6440</x-ui.link>
+@if (filled(config('goognet-ui.company.phone')))
+    <x-ui.link :href="'tel:' . \Goognet\Ui\Support\Phone::digits(config('goognet-ui.company.phone'))" icon="heroicon-m-phone">
+        {{ config('goognet-ui.company.phone') }}
+    </x-ui.link>
+@endif
 <x-ui.link href="#" icon-trailing="heroicon-m-arrow-top-right-on-square" external>abre em outra aba</x-ui.link>
 <x-ui.link href="#" icon="ri-instagram-line" label="Instagram" />
 ```

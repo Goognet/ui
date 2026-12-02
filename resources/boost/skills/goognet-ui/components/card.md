@@ -31,7 +31,7 @@ Bloco de conteúdo sobre uma superfície. Vira `<a>` sozinho quando recebe `href
     </x-slot:media>
 
     <x-slot:header>
-        <x-ui.heading :level="3" size="sm">Consultoria tributária</x-ui.heading>
+        <x-ui.heading :level="3" size="lg">Consultoria tributária</x-ui.heading>
     </x-slot:header>
 
     <x-ui.text size="sm">Revisão de regime e recuperação de créditos.</x-ui.text>

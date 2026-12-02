@@ -18,7 +18,7 @@ Link para a conversa no WhatsApp. Número e mensagem vêm da configuração glob
 
 ```blade
 <x-ui.whatsapp>Falar no WhatsApp</x-ui.whatsapp>
-<x-ui.whatsapp phone="5511999999999" message="Vim pela página de preços">Outro número</x-ui.whatsapp>
+<x-ui.whatsapp :phone="config('goognet-ui.whatsapp.number')" :message="config('goognet-ui.whatsapp.message')">Configuração explícita</x-ui.whatsapp>
 <x-ui.whatsapp title="Atendimento comercial">Com título próprio</x-ui.whatsapp>
 ```
 

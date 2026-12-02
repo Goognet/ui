@@ -124,11 +124,10 @@ Carrossel sobre o Swiper, com lightbox opcional via fslightbox. A configuração
 <x-ui.carousel label="Obras" :per-view="['base' => 2, 'md' => 3]" :gap="16" lightbox="obras">
     @foreach (range(1, 6) as $item)
         <x-ui.carousel-slide :source="'https://picsum.photos/id/' . ($item + 10) . '/1200/800'">
-            <img
+            <x-ui.image
                 src="https://picsum.photos/id/{{ $item + 10 }}/400/300"
                 alt="Obra {{ $item }}"
                 class="w-full rounded-lg"
-                loading="lazy"
             />
         </x-ui.carousel-slide>
     @endforeach

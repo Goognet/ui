@@ -16,13 +16,19 @@ Cabeçalho do site: barra fixa opcional, faixa de contato acima e esconder-ao-ro
 
 ```blade
 <x-ui.navbar class="bg-white" auto-hide>
-    <x-slot:info class="bg-primary text-neutral-950">
+    <x-slot:info class="bg-primary text-primary-contrast">
         <div class="flex items-center gap-6">
-            <x-ui.link href="tel:1136026440" icon="heroicon-m-phone" variant="neutral">(11) 3602-6440</x-ui.link>
+            @if (filled(config('goognet-ui.company.phone')))
+                <x-ui.link :href="'tel:' . \Goognet\Ui\Support\Phone::digits(config('goognet-ui.company.phone'))" icon="heroicon-m-phone" variant="neutral">
+                    {{ config('goognet-ui.company.phone') }}
+                </x-ui.link>
+            @endif
         </div>
 
         <div class="flex items-center gap-4">
-            <x-ui.link href="#" icon="ri-instagram-line" label="Instagram" variant="neutral" />
+            @if (filled(config('goognet-ui.social.instagram')))
+                <x-ui.link :href="config('goognet-ui.social.instagram')" icon="ri-instagram-line" label="Instagram" variant="neutral" external />
+            @endif
         </div>
     </x-slot>
 

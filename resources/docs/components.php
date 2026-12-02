@@ -303,7 +303,7 @@ return [
                         </x-slot:media>
 
                         <x-slot:header>
-                            <x-ui.heading :level="3" size="sm">Consultoria tributária</x-ui.heading>
+                            <x-ui.heading :level="3" size="lg">Consultoria tributária</x-ui.heading>
                         </x-slot:header>
 
                         <x-ui.text size="sm">Revisão de regime e recuperação de créditos.</x-ui.text>
@@ -907,7 +907,11 @@ return [
                 'code'  => <<<'BLADE'
                     <div class="rounded-surface flex gap-6 bg-neutral-900 p-6 text-neutral-300">
                         <x-ui.link href="#" variant="white">Sobre nós</x-ui.link>
-                        <x-ui.link href="#" variant="white" icon="heroicon-m-phone">(11) 3602-6440</x-ui.link>
+                        @if (filled(config('goognet-ui.company.phone')))
+                            <x-ui.link :href="'tel:' . \Goognet\Ui\Support\Phone::digits(config('goognet-ui.company.phone'))" variant="white" icon="heroicon-m-phone">
+                                {{ config('goognet-ui.company.phone') }}
+                            </x-ui.link>
+                        @endif
                     </div>
                     BLADE,
             ],
@@ -917,7 +921,11 @@ return [
                 'code'   => <<<'BLADE'
                     <x-ui.link href="#" underline="always">sempre sublinhado</x-ui.link>
                     <x-ui.link href="#" underline="none">sem sublinhado</x-ui.link>
-                    <x-ui.link href="#" icon="heroicon-m-phone">(11) 3602-6440</x-ui.link>
+                    @if (filled(config('goognet-ui.company.phone')))
+                        <x-ui.link :href="'tel:' . \Goognet\Ui\Support\Phone::digits(config('goognet-ui.company.phone'))" icon="heroicon-m-phone">
+                            {{ config('goognet-ui.company.phone') }}
+                        </x-ui.link>
+                    @endif
                     <x-ui.link href="#" icon-trailing="heroicon-m-arrow-top-right-on-square" external>abre em outra aba</x-ui.link>
                     <x-ui.link href="#" icon="ri-instagram-line" label="Instagram" />
                     BLADE,
@@ -1269,13 +1277,19 @@ return [
                 'title' => 'Com faixa de informação e auto-hide',
                 'code'  => <<<'BLADE'
                     <x-ui.navbar class="bg-white" auto-hide>
-                        <x-slot:info class="bg-primary text-neutral-950">
+                        <x-slot:info class="bg-primary text-primary-contrast">
                             <div class="flex items-center gap-6">
-                                <x-ui.link href="tel:1136026440" icon="heroicon-m-phone" variant="neutral">(11) 3602-6440</x-ui.link>
+                                @if (filled(config('goognet-ui.company.phone')))
+                                    <x-ui.link :href="'tel:' . \Goognet\Ui\Support\Phone::digits(config('goognet-ui.company.phone'))" icon="heroicon-m-phone" variant="neutral">
+                                        {{ config('goognet-ui.company.phone') }}
+                                    </x-ui.link>
+                                @endif
                             </div>
 
                             <div class="flex items-center gap-4">
-                                <x-ui.link href="#" icon="ri-instagram-line" label="Instagram" variant="neutral" />
+                                @if (filled(config('goognet-ui.social.instagram')))
+                                    <x-ui.link :href="config('goognet-ui.social.instagram')" icon="ri-instagram-line" label="Instagram" variant="neutral" external />
+                                @endif
                             </div>
                         </x-slot>
 
@@ -1532,11 +1546,10 @@ return [
                     <x-ui.carousel label="Obras" :per-view="['base' => 2, 'md' => 3]" :gap="16" lightbox="obras">
                         @foreach (range(1, 6) as $item)
                             <x-ui.carousel-slide :source="'https://picsum.photos/id/' . ($item + 10) . '/1200/800'">
-                                <img
+                                <x-ui.image
                                     src="https://picsum.photos/id/{{ $item + 10 }}/400/300"
                                     alt="Obra {{ $item }}"
                                     class="w-full rounded-lg"
-                                    loading="lazy"
                                 />
                             </x-ui.carousel-slide>
                         @endforeach
@@ -1703,15 +1716,15 @@ return [
             [
                 'title' => 'Mapa da configuração',
                 'code'  => <<<'BLADE'
-                    <x-ui.map src="https://www.openstreetmap.org/export/embed.html?bbox=-46.67%2C-23.57%2C-46.64%2C-23.55&amp;layer=mapnik" />
+                    <x-ui.map :src="config('goognet-ui.location.map')" />
                     BLADE,
             ],
             [
                 'title' => 'Proporção e título próprios',
                 'code'  => <<<'BLADE'
                     <x-ui.map
-                        src="https://www.openstreetmap.org/export/embed.html?bbox=-46.67%2C-23.57%2C-46.64%2C-23.55&amp;layer=mapnik"
-                        title="Onde fica a loja da Avenida Paulista"
+                        :src="config('goognet-ui.location.map')"
+                        title="Nossa localização"
                         ratio="wide"
                         class="rounded-xl"
                     />
@@ -1721,7 +1734,7 @@ return [
                 'title' => 'Mapa acima da dobra',
                 'code'  => <<<'BLADE'
                     <x-ui.map
-                        src="https://www.openstreetmap.org/export/embed.html?bbox=-46.67%2C-23.57%2C-46.64%2C-23.55&amp;layer=mapnik"
+                        :src="config('goognet-ui.location.map')"
                         eager
                         ratio="square"
                     />
@@ -1732,7 +1745,7 @@ return [
                 'code'  => <<<'BLADE'
                     <div class="h-64">
                         <x-ui.map
-                            src="https://www.openstreetmap.org/export/embed.html?bbox=-46.67%2C-23.57%2C-46.64%2C-23.55&amp;layer=mapnik"
+                            :src="config('goognet-ui.location.map')"
                             :ratio="false"
                             class="size-full"
                         />
@@ -1743,8 +1756,8 @@ return [
         'notes' => [
             'O iframe não recebe <code>sandbox</code> por padrão. O Google Maps precisa de scripts e da origem real para manter o mapa interativo; combinar <code>allow-scripts</code> com <code>allow-same-origin</code> gera um aviso no validador W3C, e retirar apenas uma dessas permissões quebra o embed. Uma política explícita pode ser passada pelo atributo <code>sandbox</code> quando o provedor a suportar.',
             'Só abre hosts de <code>goognet-ui.security.frame_hosts</code> (Google Maps e OpenStreetMap por padrão) e só em <code>https</code>. Um endereço vindo de painel não vira página de outro site dentro do seu.',
-            'Sem <code>src</code> ele usa <code>goognet-ui.location.map</code>, que vem de <code>LOCATION_MAP_LINK</code> no <code>.env</code>.',
-            'A URL do Google Maps só sai do diálogo <strong>Compartilhar → Incorporar um mapa</strong>: é uma string opaca que começa com <code>/maps/embed?pb=</code> e não dá para escrever à mão. O formato antigo <code>maps.google.com/?output=embed</code> hoje redireciona para uma página com <code>X-Frame-Options: sameorigin</code>, que o navegador recusa enquadrar — por isso os exemplos aqui usam OpenStreetMap, que enquadra sem chave.',
+            'Sem <code>src</code> ele lê <code>config(\'goognet-ui.location.map\')</code>. O pacote mapeia <code>GOOGNET_UI_MAP_SRC</code>; o boilerplate Goognet usa <code>LOCATION_MAP_LINK</code>. Confira o arquivo de configuração publicado no site e consuma sempre a chave de configuração na view.',
+            'A URL do Google Maps sai do diálogo <strong>Compartilhar → Incorporar um mapa</strong>. Salve a URL de incorporação real na configuração; não construa o parâmetro <code>pb</code> à mão nem use a URL comum de navegação como embed.',
             'Link vazio não renderiza nada. <code>&lt;iframe src=""&gt;</code> não é quadro vazio: o navegador resolve a string vazia contra o documento atual e carrega a própria página dentro da caixa.',
             'O <code>ratio</code> reserva a altura antes dos tiles chegarem. O embed do Google não tem tamanho intrínseco, então sem proporção a caixa fica com altura zero e empurra a página quando termina de carregar — o layout shift que o Core Web Vitals mede.',
             'Valores de <code>ratio</code>: <code>video</code> (padrão), <code>square</code>, <code>wide</code>, <code>tall</code>, qualquer utility <code>aspect-*</code>, ou <code>:ratio="false"</code> quando o pai já tem altura.',
@@ -1969,7 +1982,7 @@ return [
                 'layout' => 'row',
                 'code'   => <<<'BLADE'
                     <x-ui.whatsapp>Falar no WhatsApp</x-ui.whatsapp>
-                    <x-ui.whatsapp phone="5511999999999" message="Vim pela página de preços">Outro número</x-ui.whatsapp>
+                    <x-ui.whatsapp :phone="config('goognet-ui.whatsapp.number')" :message="config('goognet-ui.whatsapp.message')">Configuração explícita</x-ui.whatsapp>
                     <x-ui.whatsapp title="Atendimento comercial">Com título próprio</x-ui.whatsapp>
                     BLADE,
             ],

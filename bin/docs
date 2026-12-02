@@ -48,6 +48,10 @@ $app['config']->set([
     'goognet-ui.catalogue.public'  => true,
     'goognet-ui.catalogue.version' => getenv('DOCS_VERSION') ?: trim((string) shell_exec('git -C ' . escapeshellarg($root) . ' describe --tags --abbrev=0 2>/dev/null')),
     'goognet-ui.catalogue.vite'    => ['docs/app.css', 'docs/app.js'],
+    'goognet-ui.company.phone'     => '(11) 3602-6440',
+    'goognet-ui.whatsapp.number'   => '5511999999999',
+    'goognet-ui.social.instagram'  => 'https://www.instagram.com/',
+    'goognet-ui.location.map'      => 'https://www.openstreetmap.org/export/embed.html?bbox=-46.67%2C-23.57%2C-46.64%2C-23.55&layer=mapnik',
 ]);
 
 /*
