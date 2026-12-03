@@ -1184,16 +1184,31 @@ return [
                     ]" />
                     BLADE,
             ],
+            [
+                'title' => 'Somente o filho ativo',
+                'note'  => 'O destaque fica no link da página, no dropdown e na gaveta mobile. Aqui o estado é explícito para demonstrar o resultado fora da rota de destino.',
+                'code'  => <<<'BLADE'
+                    <x-ui.menu :items="[
+                        ['label' => 'Tratamentos', 'url' => '/tratamentos', 'children' => [
+                            ['label' => 'Todos os tratamentos', 'url' => '/tratamentos'],
+                            ['label' => 'Burnout', 'url' => '/tratamentos/burnout', 'current' => true],
+                            ['label' => 'Ansiedade', 'url' => '/tratamentos/ansiedade'],
+                        ]],
+                    ]" />
+                    BLADE,
+            ],
         ],
         'notes' => [
             'Cada item aceita <code>url</code> (caminho literal) ou <code>route</code> (nome da rota). Prefira <code>route</code>: caminho literal em <code>config/goognet-ui.php</code> precisa ser lembrado em dois lugares, e se você mudar a rota o menu continua apontando para o endereço velho sem avisar.',
             'O <code>route</code> não pode ser resolvido dentro do <code>config/goognet-ui.php</code> — config é lido no bootstrap, antes de o roteador existir, e <code>route()</code> ali morre com <code>Argument #2 ($request) must be of type Request, null given</code>. Com <code>config:cache</code> seria pior: a URL ficaria congelada com o domínio da máquina que rodou o comando. Por isso o componente guarda o nome e resolve na renderização.',
             'Com parâmetro: <code>[\'route\' => [\'posts.show\', [\'slug\' => \'meu-post\']]]</code>. Rota inexistente estoura dizendo qual nome e qual item — funciona dentro de dropdown e megamenu também.',
-            'O item atual acende também nas páginas abaixo dele: em <code>/blog/meu-artigo</code> o item <code>Blog</code> continua marcado. Casamento exato sozinho deixava toda página de artigo com a barra inteira apagada.',
+            'O link com o caminho mais específico recebe o destaque e <code>aria-current="page"</code>. Em <code>/tratamentos/burnout</code>, somente <code>Burnout</code> fica ativo: o gatilho <code>Tratamentos</code> e o link <code>Todos os tratamentos</code> permanecem sem destaque. Vale para dropdown, megamenu e gaveta mobile.',
+            'Sem um destino mais específico no menu, o link da seção continua ativo nas páginas abaixo dele: em <code>/blog/meu-artigo</code>, o link <code>Blog</code> fica marcado.',
             'A barra final no prefixo é o que impede <code>/blog</code> de roubar <code>/blog-antigo</code>. E a home nunca entra como prefixo: todo endereço do site começa nela, então ela acenderia em tudo.',
-            'Passe <code>current</code> no item para decidir à mão — <code>true</code> para uma landing que pertence a uma seção sem estar abaixo dela, <code>false</code> para apagar uma seção numa página dela mesma.',
+            'Passe <code>current</code> num link, inclusive filho, para decidir à mão — <code>true</code> para uma landing que pertence a uma seção sem estar abaixo dela, <code>false</code> para apagar uma seção numa página dela mesma. Gatilhos com filhos nunca recebem o estado ativo.',
             'O <code>badge</code> aceita string ou array com cor: <code>[\'label\' => \'2\', \'variant\' => \'primary\']</code>. Vai para o <code>x-ui.badge</code>, então o vocabulário é o mesmo do resto da lib, e funciona tanto em link quanto em gatilho de dropdown.',
             'A gaveta do celular marca a página atual como linha preenchida, não como traço. Antes ela não marcava nada, e no telefone o menu nunca dizia onde a pessoa estava.',
+            'Personalize o destaque dos filhos do dropdown e da gaveta com <code>Ui::menu()->part(\'submenu-current\', \'bg-primary/10\')</code> e o dos links no painel do megamenu com <code>Ui::megamenuPanel()->part(\'current\', \'bg-primary/10\')</code>, dentro de <code>AppServiceProvider::configureComponents()</code>.',
             'Um item com <code>children</code> vira dropdown; com <code>groups</code> vira megamenu. Sem os dois, é link simples.',
             'O slot padrão aparece só no rodapé da gaveta mobile — é onde mora o call-to-action.',
         ],
@@ -1263,6 +1278,8 @@ return [
             'O painel se estende sobre o ancestral posicionado mais próximo, então quem o usa solto precisa de um <code>relative</code> em volta — no <code>x-ui.navbar</code> isso já vem pronto.',
             '<code>columns</code> aceita 1 a 4 e as classes estão escritas por extenso no componente: nome de classe interpolado nunca entra na folha de estilo do Tailwind.',
             'Cada filho aceita <code>icon</code> e <code>description</code>. Sem descrição o item vira uma linha simples, e a lista continua legível.',
+            'Somente o filho com o caminho mais específico fica ativo, com fundo preenchido e <code>aria-current="page"</code>; o gatilho permanece sem destaque. O painel preserva o estado recebido do menu e também identifica a página atual quando usado sozinho. <code>current</code> no filho permite decidir o estado à mão.',
+            'Personalize o destaque no painel com <code>Ui::megamenuPanel()->part(\'current\', \'bg-primary/10\')</code>, dentro de <code>AppServiceProvider::configureComponents()</code>.',
             'Abaixo de <code>lg</code> o painel não flutua: cai no fluxo, que é o que o <code>x-ui.menu</code> usa para achatá-lo dentro da gaveta.',
             'O slot fecha o painel com uma chamada — no header costuma ser o botão de orçamento.',
         ],

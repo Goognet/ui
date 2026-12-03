@@ -77,5 +77,7 @@ Painel largo de navegação, com grupos em colunas. Vive dentro do `x-ui.menu` q
 - O painel se estende sobre o ancestral posicionado mais próximo, então quem o usa solto precisa de um `relative` em volta — no `x-ui.navbar` isso já vem pronto.
 - `columns` aceita 1 a 4 e as classes estão escritas por extenso no componente: nome de classe interpolado nunca entra na folha de estilo do Tailwind.
 - Cada filho aceita `icon` e `description`. Sem descrição o item vira uma linha simples, e a lista continua legível.
+- Somente o filho com o caminho mais específico fica ativo, com fundo preenchido e `aria-current="page"`; o gatilho permanece sem destaque. O painel preserva o estado recebido do menu e também identifica a página atual quando usado sozinho. `current` no filho permite decidir o estado à mão.
+- Personalize o destaque no painel com `Ui::megamenuPanel()->part('current', 'bg-primary/10')`, dentro de `AppServiceProvider::configureComponents()`.
 - Abaixo de `lg` o painel não flutua: cai no fluxo, que é o que o `x-ui.menu` usa para achatá-lo dentro da gaveta.
 - O slot fecha o painel com uma chamada — no header costuma ser o botão de orçamento.

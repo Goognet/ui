@@ -2,6 +2,9 @@
 
 declare(strict_types = 1);
 
+use Dom\HTMLDocument;
+use Goognet\Ui\Ui;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 
 /**
@@ -145,4 +148,22 @@ it('merges attributes onto the root', function (): void {
 it('renders without groups rather than breaking', function (): void {
     expect(renderMegamenu(groups: []))->toContain('Serviços')
         ->toContain('data-menu-dropdown');
+});
+
+it('highlights only the most specific child in a standalone megamenu', function (): void {
+    $this->app->instance('request', Request::create(url('/servicos/consultoria')));
+    Ui::megamenuPanel()->part('current', 'bg-primary/10');
+
+    $rendered = renderMegamenu(groups: [
+        ['label' => 'Geral', 'children' => [['label' => 'Todos', 'url' => '/servicos']]],
+        ['label' => 'Contábil', 'children' => [['label' => 'Consultoria', 'url' => '/servicos/consultoria']]],
+    ]);
+
+    $document = HTMLDocument::createFromString('<!DOCTYPE html>' . $rendered);
+    $current  = $document->querySelectorAll('a[aria-current="page"]');
+
+    expect($current)->toHaveCount(1)
+        ->and(trim($current->item(0)->textContent))->toBe('Consultoria')
+        ->and(explode(' ', $current->item(0)->getAttribute('class')))->toContain('bg-primary/10')
+        ->and($document->querySelector('[data-menu-dropdown]')->hasAttribute('aria-current'))->toBeFalse();
 });

@@ -32,41 +32,10 @@
             ->all();
     };
 
-    $menu = collect($resolveUrls((array) ($items ?? config('goognet-ui.menu', []))))->values();
+    $menu = collect(Navigation::markCurrent($resolveUrls((array) ($items ?? config('goognet-ui.menu', [])))))->values();
 
     /** Ids wire the toggles to their panels through aria-controls; they must be unique per render. */
     $panelId = uniqid('menu-panel-');
-
-    /** The page the visitor is on, so the bar can say where they are. */
-    $currentUrl = rtrim(request()->url(), '/');
-
-    $root = rtrim(url('/'), '/');
-
-    $matches = function (?string $url) use ($currentUrl, $root): bool {
-        if (blank($url)) {
-            return false;
-        }
-
-        $target = rtrim(url($url), '/');
-
-        return $target === $currentUrl
-            || ($target !== $root && str_starts_with($currentUrl, $target . '/'));
-    };
-
-    $isCurrent = function (array $item) use ($matches): bool {
-        if (array_key_exists('current', $item)) {
-            return (bool) $item['current'];
-        }
-
-        if (filled($item['url'] ?? null)) {
-            return $matches($item['url']);
-        }
-
-        return collect($item['groups'] ?? [])
-            ->flatMap(fn (array $group): array => $group['children'] ?? [])
-            ->merge($item['children'] ?? [])
-            ->contains(fn (array $child): bool => $matches($child['url'] ?? null));
-    };
 
     /**
      * A badge is a string for the common case and an array when it needs a colour: it is handed
@@ -95,6 +64,8 @@
 
     $currentClass = $ui->classes('current', 'text-neutral-900 after:scale-x-100');
 
+    $submenuCurrentClass = $ui->classes('submenu-current', 'bg-neutral-100 font-medium text-neutral-900');
+
     $triggerClass = $ui->classes('trigger', $itemClass . ' cursor-pointer');
 
     $chevronClass = $ui->classes('chevron', 'size-4 text-neutral-400 transition-transform duration-(--duration-base) ease-(--ease-fluid) data-[state=open]:rotate-180');
@@ -120,7 +91,7 @@
                 $groups     = $groupsOf($item);
                 $children   = $childrenOf($item);
                 $dropdownId = $panelId . '-dropdown-' . $index;
-                $current    = $isCurrent($item);
+                $current    = $item['current'];
                 $badge      = $badgeOf($item);
             @endphp
 
@@ -129,7 +100,7 @@
                 @if ($groups->isNotEmpty())
                     <button
                         type="button"
-                        @class([$triggerClass, $currentClass => $current])
+                        class="{{ $triggerClass }}"
                         data-menu-dropdown
                         data-state="closed"
                         aria-controls="{{ $dropdownId }}"
@@ -158,7 +129,7 @@
                 @elseif ($children->isNotEmpty())
                     <button
                         type="button"
-                        @class([$triggerClass, $currentClass => $current])
+                        class="{{ $triggerClass }}"
                         data-menu-dropdown
                         data-state="closed"
                         aria-controls="{{ $dropdownId }}"
@@ -188,7 +159,8 @@
                                     :href="$child['url']"
                                     :icon="$child['icon'] ?? null"
                                     underline="none"
-                                    :class="$drawerLinkClass . ' gap-3 items-start'"
+                                    :class="$drawerLinkClass . ' gap-3 items-start' . ($child['current'] ? ' ' . $submenuCurrentClass : '')"
+                                    :aria-current="$child['current'] ? 'page' : null"
                                 >
                                     <span class="flex flex-col gap-0.5">
                                         <span class="font-medium text-neutral-900">{{ $child['label'] }}</span>
@@ -264,7 +236,7 @@
                     $groups      = $groupsOf($item);
                     $children    = $childrenOf($item);
                     $accordionId = $panelId . '-accordion-' . $index;
-                    $current     = $isCurrent($item);
+                    $current     = $item['current'];
                     $badge       = $badgeOf($item);
                 @endphp
 
@@ -311,7 +283,8 @@
                                                 :href="$child['url']"
                                                 :icon="$child['icon'] ?? null"
                                                 underline="none"
-                                                :class="$drawerLinkClass . ' text-neutral-700'"
+                                                :class="$drawerLinkClass . ($child['current'] ? ' ' . $submenuCurrentClass : '')"
+                                                :aria-current="$child['current'] ? 'page' : null"
                                             >
                                                 {{ $child['label'] }}</x-goognet-ui::link>
                                         </li>

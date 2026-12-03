@@ -5,6 +5,7 @@
 
 @php
     use Goognet\Ui\Support\ClassList;
+    use Goognet\Ui\Support\Navigation;
     use Goognet\Ui\Support\SafeUrl;
     use Goognet\Ui\Ui;
 
@@ -12,7 +13,11 @@
 
     $ui = Ui::component('megamenu-panel');
 
-    $panelGroups = collect($groups)->values();
+    $panelGroups = collect(Navigation::markCurrent(collect($groups)->all()))->values();
+
+    $linkClass = $ui->classes('link', 'flex items-start gap-3 rounded-control p-3 transition-colors duration-(--duration-base) ease-(--ease-fluid) hover:bg-neutral-50');
+
+    $currentClass = $ui->classes('current', 'bg-neutral-100 font-medium text-neutral-900');
 
     $columnClasses = [
         1 => 'lg:grid-cols-1',
@@ -45,7 +50,8 @@
                             <x-goognet-ui::link
                                 :href="$child['url']"
                                 underline="none"
-                                :class="$ui->classes('link', 'flex items-start gap-3 rounded-control p-3 transition-colors duration-(--duration-base) ease-(--ease-fluid) hover:bg-neutral-50')"
+                                :class="$linkClass . ($child['current'] ? ' ' . $currentClass : '')"
+                                :aria-current="$child['current'] ? 'page' : null"
                             >
                                 @if (filled($child['icon'] ?? null))
                                     <span class="{{ $ui->classes('icon', 'mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-neutral-100 text-neutral-700') }}">

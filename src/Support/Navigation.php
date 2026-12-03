@@ -36,6 +36,67 @@ final class Navigation
     }
 
     /**
+     * Mark the most specific matching link, never its dropdown trigger. URLs must be resolved
+     * first. Explicit states on links are preserved when a menu passes groups to its panel.
+     *
+     * @param  array<array-key, array<string, mixed>>  $items
+     * @return array<array-key, array<string, mixed>>
+     */
+    public static function markCurrent(array $items): array
+    {
+        $target = self::currentTarget($items);
+
+        $mark = function (array $item) use (&$mark, $target): array {
+            $hasChildren = false;
+
+            foreach (['children', 'groups'] as $nested) {
+                if (filled($item[$nested] ?? null)) {
+                    $hasChildren   = true;
+                    $item[$nested] = array_map($mark, $item[$nested]);
+                }
+            }
+
+            $item['current'] = ! $hasChildren && (array_key_exists('current', $item)
+                ? (bool) $item['current']
+                : $target !== null && filled($item['url'] ?? null) && rtrim(url($item['url']), '/') === $target);
+
+            return $item;
+        };
+
+        return array_map($mark, $items);
+    }
+
+    /**
+     * @param  array<array-key, array<string, mixed>>  $items
+     */
+    private static function currentTarget(array $items): ?string
+    {
+        $currentUrl = rtrim(request()->url(), '/');
+        $root       = rtrim(url('/'), '/');
+        $matched    = null;
+
+        foreach ($items as $item) {
+            $nested = array_merge($item['children'] ?? [], $item['groups'] ?? []);
+
+            if ($nested !== []) {
+                $target = self::currentTarget($nested);
+            } elseif (filled($item['url'] ?? null) && (! array_key_exists('current', $item) || (bool) $item['current'])) {
+                $target = rtrim(url($item['url']), '/');
+            } else {
+                continue;
+            }
+
+            if ($target !== null
+                && ($target === $currentUrl || ($target !== $root && str_starts_with($currentUrl, $target . '/')))
+                && ($matched === null || strlen($target) > strlen($matched))) {
+                $matched = $target;
+            }
+        }
+
+        return $matched;
+    }
+
+    /**
      * The privacy policy, when the configured route exists. A site without the page yet renders
      * no link to it instead of failing.
      */

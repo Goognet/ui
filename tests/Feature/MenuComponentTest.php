@@ -2,6 +2,9 @@
 
 declare(strict_types = 1);
 
+use Dom\Element;
+use Dom\HTMLDocument;
+use Goognet\Ui\Ui;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\View\ViewException;
@@ -240,15 +243,142 @@ it('states where the visitor is instead of only where they can go', function ():
         ->and(substr_count($rendered, 'after:scale-x-100'))->toBeGreaterThanOrEqual(1);
 });
 
-it('marks a parent whose child is the current page', function (): void {
+it('marks the current child in the dropdown and drawer without marking its parent', function (): void {
+    $this->app->instance('request', Request::create(url('/tratamentos/burnout')));
+
     $rendered = renderMenu(items: [
-        ['label' => 'Serviços', 'children' => [
-            ['label' => 'Consultoria', 'url' => '/'],
+        ['label' => 'Tratamentos', 'url' => '/tratamentos', 'children' => [
+            ['label' => 'Todos os tratamentos', 'url' => '/tratamentos'],
+            ['label' => 'Burnout', 'url' => '/tratamentos/burnout'],
+            ['label' => 'Ansiedade', 'url' => '/tratamentos/ansiedade'],
         ]],
     ]);
 
-    /** A dropdown has no url of its own; it is current when one of its children is. */
-    expect($rendered)->toContain('after:scale-x-100');
+    $document = HTMLDocument::createFromString('<!DOCTYPE html>' . $rendered);
+    $current  = $document->querySelectorAll('a[aria-current="page"]');
+
+    expect($current)->toHaveCount(2);
+
+    foreach ($current as $link) {
+        expect(trim($link->textContent))->toBe('Burnout')
+            ->and(explode(' ', $link->getAttribute('class')))->toContain('bg-neutral-100');
+    }
+
+    foreach ($document->querySelectorAll('[data-menu-dropdown]') as $trigger) {
+        expect(explode(' ', $trigger->getAttribute('class')))->not->toContain('after:scale-x-100')
+            ->and($trigger->hasAttribute('aria-current'))->toBeFalse();
+    }
+});
+
+it('selects the most specific submenu destination', function (string $path, array $expected): void {
+    $this->app->instance('request', Request::create(url($path)));
+
+    $rendered = renderMenu(items: [
+        ['label' => 'Tratamentos', 'children' => [
+            ['label' => 'Todos', 'url' => '/tratamentos'],
+            ['label' => 'Burnout', 'url' => '/tratamentos/burnout'],
+        ]],
+    ]);
+
+    $document = HTMLDocument::createFromString('<!DOCTYPE html>' . $rendered);
+    $current  = collect($document->querySelectorAll('a[aria-current="page"]'))
+        ->map(fn (Element $link): string => trim($link->textContent))->all();
+
+    expect($current)->toBe($expected);
+})->with([
+    'section index'                  => ['/tratamentos', ['Todos', 'Todos']],
+    'child destination'              => ['/tratamentos/burnout', ['Burnout', 'Burnout']],
+    'child trailing slash and query' => ['/tratamentos/burnout/?origem=menu', ['Burnout', 'Burnout']],
+    'page below child'               => ['/tratamentos/burnout/sintomas', ['Burnout', 'Burnout']],
+    'similar section'                => ['/tratamentos-antigos/burnout', []],
+    'unrelated page'                 => ['/contato', []],
+]);
+
+it('marks the current megamenu child in both desktop and mobile navigation', function (): void {
+    $this->app->instance('request', Request::create(url('/tratamentos/burnout')));
+
+    $rendered = renderMenu(items: [
+        ['label' => 'Tratamentos', 'groups' => [
+            ['label' => 'Geral', 'children' => [['label' => 'Todos', 'url' => '/tratamentos']]],
+            ['label' => 'Condições', 'children' => [['label' => 'Burnout', 'url' => '/tratamentos/burnout']]],
+        ]],
+    ]);
+
+    $document = HTMLDocument::createFromString('<!DOCTYPE html>' . $rendered);
+    $current  = $document->querySelectorAll('a[aria-current="page"]');
+
+    expect($current)->toHaveCount(2);
+
+    foreach ($current as $link) {
+        expect(trim($link->textContent))->toBe('Burnout')
+            ->and(explode(' ', $link->getAttribute('class')))->toContain('bg-neutral-100');
+    }
+});
+
+it('honours explicit current states on submenu items with named routes', function (): void {
+    $rendered = renderMenu(items: [
+        ['label' => 'Mais', 'children' => [
+            ['label' => 'Início', 'route' => 'home', 'current' => false],
+            ['label' => 'Privacidade', 'route' => 'privacy', 'current' => true],
+        ]],
+    ]);
+
+    $document = HTMLDocument::createFromString('<!DOCTYPE html>' . $rendered);
+    $current  = collect($document->querySelectorAll('a[aria-current="page"]'))
+        ->map(fn (Element $link): string => $link->getAttribute('href'))->all();
+
+    expect($current)->toBe([route('privacy'), route('privacy')]);
+});
+
+it('automatically marks a child configured with a route name', function (): void {
+    $this->app->instance('request', Request::create(route('privacy')));
+
+    $rendered = renderMenu(items: [
+        ['label' => 'Mais', 'children' => [
+            ['label' => 'Início', 'route' => 'home'],
+            ['label' => 'Privacidade', 'route' => 'privacy'],
+        ]],
+    ]);
+
+    $document = HTMLDocument::createFromString('<!DOCTYPE html>' . $rendered);
+    $current  = collect($document->querySelectorAll('a[aria-current="page"]'))
+        ->map(fn (Element $link): string => $link->getAttribute('href'))->all();
+
+    expect($current)->toBe([route('privacy'), route('privacy')]);
+});
+
+it('keeps a megamenu inactive when another menu link matches more specifically', function (): void {
+    $this->app->instance('request', Request::create(url('/tratamentos/burnout')));
+
+    $rendered = renderMenu(items: [
+        ['label' => 'Tratamentos', 'groups' => [
+            ['label' => 'Geral', 'children' => [['label' => 'Todos', 'url' => '/tratamentos']]],
+        ]],
+        ['label' => 'Burnout', 'url' => '/tratamentos/burnout'],
+    ]);
+
+    $document = HTMLDocument::createFromString('<!DOCTYPE html>' . $rendered);
+    $current  = collect($document->querySelectorAll('a[aria-current="page"]'))
+        ->map(fn (Element $link): string => trim($link->textContent))->all();
+
+    expect($current)->toBe(['Burnout', 'Burnout']);
+});
+
+it('uses the registered submenu current style on desktop and mobile', function (): void {
+    Ui::menu()->part('submenu-current', 'bg-primary/10');
+
+    $rendered = renderMenu(items: [
+        ['label' => 'Mais', 'children' => [['label' => 'Início', 'url' => '/']]],
+    ]);
+
+    $document = HTMLDocument::createFromString('<!DOCTYPE html>' . $rendered);
+    $current  = $document->querySelectorAll('a[aria-current="page"]');
+
+    expect($current)->toHaveCount(2);
+
+    foreach ($current as $link) {
+        expect(explode(' ', $link->getAttribute('class')))->toContain('bg-primary/10');
+    }
 });
 
 it('colours the resting item rather than fading it', function (): void {
