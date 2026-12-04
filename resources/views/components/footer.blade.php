@@ -54,7 +54,7 @@
             ->all();
     };
 
-    $menu = collect($flattenMenu((array) config('goognet-ui.menu', [])))
+    $menu = collect($flattenMenu((array) (config('goognet-ui.footer.menu') ?? config('goognet-ui.menu', []))))
         ->unique('url')
         ->values();
 

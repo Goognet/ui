@@ -112,6 +112,34 @@ it('brings the links nested under a dropdown up into the list', function (): voi
         ->toContain('/sobre-nos');
 });
 
+it('uses a dedicated footer menu without changing the main navigation', function (): void {
+    config([
+        'goognet-ui.menu' => [
+            ['label' => 'Serviços', 'url' => '/servicos', 'children' => [
+                ['label' => 'Manutenção', 'url' => '/manutencao'],
+            ]],
+        ],
+        'goognet-ui.footer.menu' => [
+            ['label' => 'Serviços', 'url' => '/servicos'],
+        ],
+    ]);
+
+    $this->blade('<x-ui.footer />')
+        ->assertSee('href="/servicos"', false)
+        ->assertDontSee('href="/manutencao"', false);
+
+    $this->blade('<x-ui.menu />')
+        ->assertSee('href="/manutencao"', false);
+});
+
+it('omits footer navigation when its dedicated menu is empty', function (): void {
+    config(['goognet-ui.footer.menu' => []]);
+
+    $this->blade('<x-ui.footer />')
+        ->assertDontSee('<nav', false)
+        ->assertSee('href="' . route('privacy') . '"', false);
+});
+
 it('lists a url reached twice only once', function (): void {
     /** Flattening puts a parent and its "see all" child on the same address. */
     config()->set('goognet-ui.menu', [
